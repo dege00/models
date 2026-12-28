@@ -13,8 +13,9 @@ const armaBraco = { RightShoulder: [34, 78, 6], RightElbow: [92, 0, 0], RightWri
 const cruza = mais(base, armaBraco, { Root: [-2, 14, 0], Waist: [-6, 14, 0], Neck: [4, -24, 0], LeftShoulder: [70, 0, -52], LeftElbow: [36, 0, 0] });
 const bate = mais(base, armaBraco, { Root: [-4, 4, 0], Waist: [-10, -6, 0], Neck: [6, 0, 0], RightShoulder: [26, 78, 6], LeftShoulder: [66, 0, 26], LeftElbow: [74, 0, 0] });
 const carrega = mais(guarda, { Root: [2, -44, 0], Waist: [6, -34, 0], Neck: [-2, 72, 0], RightShoulder: [-34, 0, 34], RightElbow: [78, 0, 0], RightWrist: [0, 0, 0], LeftShoulder: [74, 0, -4], LeftElbow: [22, 0, 0], RightHip: [2, 0, 16], RightKnee: [-62, 0, 0], RightAnkle: [54, 0, 0] });
-const estouro = mais(armaBraco, { Root: [-7, 8, 0, 0, 0, -.25], Waist: [-10, 8, 0], Neck: [12, -14, 0], RightShoulder: [58, 74, 0], RightElbow: [82, 0, 0], LeftShoulder: [64, 0, 34], LeftElbow: [58, 0, 0], RightHip: [-28, 0, 14], RightKnee: [-14, 0, 0], RightAnkle: [46, 0, 0], LeftHip: [52, 0, -14], LeftKnee: [-60, 0, 0], LeftAnkle: [15, 0, 0] });
-const segura = mais(estouro, { Root: [-11, 8, 0, 0, 0, -.1], Waist: [-13, 8, 0], Neck: [18, -14, 0], RightShoulder: [54, 74, 0] });
+// placa reta para a frente, para a onda sair dela na direção do golpe
+const estouro = mais(armaBraco, { Root: [-7, 8, 0, 0, 0, -.25], Waist: [-10, 8, 0], Neck: [12, -14, 0], RightShoulder: [35, 70, -10], RightElbow: [92, 0, 0], LeftShoulder: [64, 0, 34], LeftElbow: [58, 0, 0], RightHip: [-28, 0, 14], RightKnee: [-14, 0, 0], RightAnkle: [46, 0, 0], LeftHip: [52, 0, -14], LeftKnee: [-60, 0, 0], LeftAnkle: [15, 0, 0] });
+const segura = mais(estouro, { Root: [-11, 8, 0, 0, 0, -.1], Waist: [-13, 8, 0], Neck: [18, -14, 0], RightShoulder: [33, 70, -10] });
 const respiro = mais(guarda, { Root: [-3, -8, 0], Waist: [-16, 0, 0], Neck: [12, 6, 0], RightShoulder: [22, 0, 20], RightElbow: [40, 0, 0], LeftShoulder: [24, 0, -14], LeftElbow: [44, 0, 0] });
 
 export const T = { bate: 1.3, puxa: 1.42, solta: 2.04, fim: 2.84 };

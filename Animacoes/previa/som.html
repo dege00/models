@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Prévia do Ninja do som</title>
-<meta name="claude:search" content="Prévia 3D interativa de um personagem ninja em blocos, no estilo Roblox: rosto enfaixado, capa de palha japonesa nas costas e uma arma de som presa no braço direito. A pessoa escolhe a animação (combate com a arma, corrida, pulo, pulo duplo, esquiva), gira a câmera e vê em câmera lenta.">
+<meta name="claude:search" content="Prévia 3D interativa de um personagem ninja em blocos, no estilo Roblox: rosto enfaixado, capa de palha japonesa nas costas e uma arma de som presa no braço direito. A pessoa escolhe a animação (golpe de som, luta básica, troca pelo tronco, corrida, pulo, pulo duplo, esquiva), gira a câmera e vê em câmera lenta.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -26,9 +26,12 @@ body.gravar header,body.gravar nav{display:none}
 <nav id="extra" aria-label="Câmera e velocidade"></nav>
 <script type="module">
 import * as THREE from 'three';
-import { aplicarPose } from './modelo.js';
+import { aplicarPose, criarTronco, criarKunai, cravar } from './modelo.js';
+import { estilizar } from './ninja-v2.js';
 import { criarNinjaSom, moverSoltos } from './ninja-do-som.js';
-import { CLIPES, amostrar } from './animacoes.js';
+import { CLIPES, amostrar, limite, suave } from './animacoes.js';
+import { simular } from './queda.js';
+import { Faixas, fluxo } from './faixas.js';
 import { CLIPE_SOM, T, trilhaArma, tremer } from './combate-som.js';
 import { Rastro } from './rastro.js';
 import { Ondas, OPCOES, BATIDAS } from './ondas.js';
@@ -48,18 +51,29 @@ cena.add(marcas);
 
 const ninja = criarNinjaSom(); cena.add(ninja.raiz);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// a mesma troca aprovada no Ninja-com-poncho
+// troca: 4 kunais no tronco; a fumaça se desenrola dele, faz o arco e se enrola no ninja
+const queda = simular();
+const tronco = criarTronco(), eixo = new THREE.Group(); eixo.add(tronco); tronco.position.y = -1.8; cena.add(eixo);
+cravar(tronco, criarKunai(), 188, 2.5, -58); cravar(tronco, criarKunai(), 262, 1.6, 4);
+const voando = [[94, 2.0, 4], [122, 1.35, 14]].map(([a, y, i]) => [cravar(tronco, criarKunai(), a, y, i), i]);
+estilizar(tronco);
+const A2 = V(1.9, 0, 0), B2 = V(-2.9, 0, 1.2), VOLTA = .34;
+const nA = new Faixas(cena, 'brecha'), nB = new Faixas(cena, 'brecha'), nF = new Faixas(cena, 'faixas'), nC = new Faixas(cena, 'brecha'), nP = [0, 1].map(() => new Faixas(cena, 'batida')), nT = new Faixas(cena, fluxo(A2, B2));
+const INSTANTE_TROCA = .16, HIT = .5;
 const rChao = new Rastro(cena, 'chao'), rAr = new Rastro(cena, 'ar'), rCai = new Rastro(cena, 'cai');
 
-function posar(clipe, t, z = 0, arma = {}) {
+function posar(clipe, t, z = 0, arma = {}, x = 0, giro = 0) {
   const a = amostrar(clipe, t);
-  ninja.raiz.position.set(0, a.y, z + a.z); aplicarPose(ninja, tremer(a.pose, arma.treme, t), a.chao); moverSoltos(ninja, { t, ...arma });
+  ninja.raiz.position.set(x, a.y, z + a.z); ninja.raiz.rotation.y = giro; aplicarPose(ninja, tremer(a.pose, arma.treme, t), a.chao); moverSoltos(ninja, { t, ...arma });
 }
 // ondas sonoras: só no golpe de som, saindo da placa
 const ondas = Object.fromEntries(Object.keys(OPCOES).map(k => [k, new Ondas(cena, k)])); let onda = 'aneis';
 const luta = t => posar(CLIPE_SOM, t, .8, trilhaArma(t));
 const origens = BATIDAS.map(b => { luta(T.solta + b); ninja.raiz.updateMatrixWorld(true); return ninja.arma.placa.getWorldPosition(V(0, 0, 0)).add(V(0, 0, -.35)); });
 const CENAS = {
-  combate: { nome: 'Combate com a arma', dur: 4.3, cam: [48, 12, 17, 2.6, -2.2], f(t) { luta(t); ondas[onda]?.em(t - T.solta, origens, cam); } },
+  luta: { nome: 'Luta básica', dur: 3, cam: [-48, 9, 14, 2.6], f(t) { posar(CLIPES.combate, t); } },
+  combate: { nome: 'Golpe de som', dur: 4.3, cam: [58, 10, 16, 2.6, -2.6], f(t) { luta(t); ondas[onda]?.em(t - T.solta, origens, cam); } },
   corrida: { nome: 'Corrida', dur: 1e9, cam: [-52, 12, 12, 2.3], f(t) {
     posar(CLIPES.corrida, t, 0, { vento: .12 + .05 * Math.sin(t * 27) }); marcas.visible = true;
     for (const m of marcas.children) m.position.z = ((m.userData.z + t * 28) % 40) - 22;
@@ -67,13 +81,25 @@ const CENAS = {
   pulo: { nome: 'Pulo', dur: 1.8, cam: [-40, 10, 20, 3.9], f(t) { posar(CLIPES.pulo, t); rChao.em(t - .16, V(0, 0, 0), cam); rCai.em(t - .94, V(0, 0, 0), cam); } },
   puloDuplo: { nome: 'Pulo duplo', dur: 2.3, cam: [-50, 8, 24, 4.9], f(t) { posar(CLIPES.puloDuplo, t); rChao.em(t - .16, V(0, 0, 0), cam); rAr.em(t - .52, V(0, 3.1, 0), cam); rCai.em(t - 1.42, V(0, 0, 0), cam); } },
   esquiva: { nome: 'Esquiva', dur: 1.2, cam: [-72, 10, 18, 2], f(t) { posar(CLIPES.esquiva, t, 3.5); } },
+  troca: { nome: 'Troca pelo tronco', dur: 4.3, cam: [-14, 9, 18, 2.7], f(t) {
+    const u = t - HIT, volta = HIT + VOLTA, dentro = u >= INSTANTE_TROCA;
+    if (!dentro) posar(CLIPES.guarda, t, A2.z, {}, A2.x); else if (t >= volta) posar(CLIPES.selo, t - volta + .16, B2.z, {}, B2.x, -.35); else ninja.raiz.visible = false;
+    const v = Math.max(0, u - INSTANTE_TROCA), [qx, qy, qa] = queda.em(v), C = V(A2.x + qx, qy, A2.z - .5 * suave(limite(v / .8))), some = t - 3.1;
+    eixo.visible = some <= INSTANTE_TROCA; tronco.children.forEach(o => o.visible = dentro);
+    voando.forEach(([e, i]) => { e.visible = t > .08 && (u < 0 || dentro); const d = Math.max(0, HIT - t) * 26; e.children[0].position.z = .6 + d; e.children[0].rotation.x = i * Math.PI / 180 * (d > 0 ? .2 : 1); });
+    eixo.position.copy(C); eixo.rotation.set(.17 * (1 - suave(limite(v / .55))), 0, qa);
+    nA.em(u, A2, cam, [1.08, 1, 1.08]); nB.em(t - volta + INSTANTE_TROCA, B2, cam); nF.em(t - volta, B2, cam); nT.em(u, V(0, 0, 0), cam);
+    nP[0].em(v - queda.batidas[0].t, V(A2.x + queda.batidas[0].x, 0, C.z), cam, [.8, .8, .8]); nP[1].em(v - queda.batidas.at(-1).t, V(A2.x + queda.batidas.at(-1).x - 1.4, 0, C.z), cam, [1.3, 1, 1]);
+    nC.em(some, V(C.x, 0, C.z), cam, [1.05, .42, .75]);
+    tronco.rotation.y = 70 * Math.PI / 180 * suave(limite((v - .5) / .5)); // rola ao tombar, para as kunais não furarem o chão
+  } },
   parado: { nome: 'Modelo', dur: 1e9, cam: [-28, 8, 13.5, 2.75], f(t) { posar(CLIPES.parado, t); } },
 };
 
 let atual = 'combate', t = 0, vel = 1, az, el, dist, alvo, frente = 0;
 function mostrar(id, tt) {
-  marcas.visible = false;
-  for (const f of [rChao, rAr, rCai, ...Object.values(ondas)]) f.em(-1);
+  marcas.visible = eixo.visible = false; ninja.raiz.visible = true;
+  for (const f of [rChao, rAr, rCai, nA, nB, nF, nT, nC, ...nP, ...Object.values(ondas)]) f.em(-1);
   CENAS[id].f(tt);
 }
 function camera() {
@@ -88,7 +114,7 @@ function escolher(id) {
   for (const b of document.querySelectorAll('#cenas button')) b.setAttribute('aria-pressed', b.dataset.id === id);
 }
 const botao = (pai, texto, fn, d = {}) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; Object.assign(b.dataset, d); b.onclick = () => fn(b); document.getElementById(pai).append(b); return b; };
-for (const id of ['combate', 'corrida', 'pulo', 'puloDuplo', 'esquiva', 'parado']) botao('cenas', CENAS[id].nome, () => escolher(id), { id });
+for (const id of ['combate', 'luta', 'troca', 'corrida', 'pulo', 'puloDuplo', 'esquiva', 'parado']) botao('cenas', CENAS[id].nome, () => escolher(id), { id });
 const usar = k => { onda = k; for (const b of document.querySelectorAll('#ondas button')) b.setAttribute('aria-pressed', b.dataset.k === k); };
 for (const k in OPCOES) botao('ondas', OPCOES[k].nome, () => { usar(k); t = T.puxa; }, { k }); usar(onda);
 for (const [n, a] of [['Frente', 0], ['Lado da arma', 90], ['Costas', 180]]) botao('extra', n, () => { az = a; el = 6; });
@@ -102,5 +128,5 @@ palco.onpointerup = palco.onpointercancel = () => arr = null;
 escolher('combate'); new ResizeObserver(tamanho).observe(palco); tamanho();
 let antes = performance.now(), manual = false;
 r.setAnimationLoop(agora => { if (manual) return; const dt = Math.min(.05, (agora - antes) / 1000); antes = agora; if (rodando) t = (t + dt * vel) % CENAS[atual].dur; desenhar(); });
-window.previa = { onda: usar, foto() { cena.background ??= new THREE.Color('#cfd6cd'); desenhar(); return r.domElement.toDataURL('image/jpeg', .93); }, quadro(id, tt, c) { manual = true; if (id !== atual) escolher(id); t = tt; if (c) [az, el, dist, alvo, frente = 0] = c; desenhar(); }, pronto: true };
+window.previa = { ninja, onda: usar, foto() { cena.background ??= new THREE.Color('#cfd6cd'); desenhar(); return r.domElement.toDataURL('image/jpeg', .93); }, quadro(id, tt, c) { manual = true; if (id !== atual) escolher(id); t = tt; if (c) [az, el, dist, alvo, frente = 0] = c; desenhar(); }, pronto: true };
 </script></body></html>

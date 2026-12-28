@@ -16,3 +16,5 @@ Aqui ficam os arquivos que fazem a prévia 3D rodar. Se tu só quer ver como fic
 - `ficha.html` e `exportar.html`: fazem a ficha de 4 vistas, o modelo e as texturas
 
 Não abre com dois cliques não, precisa de um servidorzinho local. E não apaga nada daqui, senão a prévia para de funcionar.
+
+As três opções de onda sonora do Ninja do som tão em `opcoes-ondas-sonoras.mp4` e `opcoes-ondas-sonoras.png`. O código é o `previa/ondas.js`.

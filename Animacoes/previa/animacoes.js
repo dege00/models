@@ -35,7 +35,8 @@ export const CLIPES = {
   pulo: { nome: 'Pulo', dur: 1.45, quadros: [[0, parado], [.14, agachado, 'chao'], [.26, subindo], [.55, subindo], [.78, caindo], [.92, caindo], [1.02, agachado, 'chao'], [1.4, parado]], y: t => arco(t, .16, .94, 3.4) },
   puloDuplo: { nome: 'Pulo duplo', dur: 1.95, quadros: [[0, parado], [.14, agachado, 'chao'], [.26, subindo], [.5, subindo], [.6, giro(encolhido, -60)], [.82, giro(encolhido, -230)], [.98, giro(encolhido, -320)], [1.1, giro(caindo, -364)], [1.4, giro(caindo, -364)], [1.5, giro(agachado, -368), 'chao'], [1.9, giro(parado, -360)]],
     y: t => t < .52 ? arco(t, .16, .94, 3.2) : arco(t, .52, 1.42, 2.6, arco(.52, .16, .94, 3.2), 0) },
-  esquiva: { nome: 'Esquiva', dur: .85, quadros: [[0, guarda, 'chao'], [.08, giro(agachado, -40, -.5)], [.17, giro(encolhido, -130, -.95)], [.29, giro(encolhido, -265, -1.0)], [.4, giro(agachado, -352), 'chao'], [.55, giro(agachado, -366), 'chao'], [.85, giro(guarda, -360), 'chao']].map((q, i, a) => (i === a.length - 1 && (q[1] = mais(guarda, { Root: [-360, -28, 0] })), q)), z: t => -7 * suave(limite((t - .04) / .4)) },
+  esquiva: { nome: 'Esquiva', dur: .85, quadros: [[0, guarda, 'chao'], [.08, giro(agachado, -40, -.5)], [.17, giro(encolhido, -130, -.95)], [.29, giro(encolhido, -265, -1.0)], [.4, giro(agachado, -352), 'chao'], [.55, giro(agachado, -366), 'chao'], [.85, giro(guarda, -360), 'chao']].map((q, i, a) => (i === a.length - 1 && (q[1] = mais(guarda, { Root: [-360, -28, 0] })), q)), z: t => -7 * suave(limite((t - .04) / .4)),
+    alto: t => 2.06 * (t < .185 ? suave(limite((t - .01) / .175)) : 1 - suave(limite((t - .185) / .145))) }, // sobe no meio do giro, para a cabeça não entrar no chão
   combate: { nome: 'Combate', dur: 2.75, golpes: [.41, .75, 1.13, 1.68], quadros: [[0, guarda, 'chao'], [.25, guarda, 'chao'], [.33, g1a, 'chao'], [.41, g1b, 'chao'], [.5, g1b, 'chao'], [.66, mais(espelhar(g1a), { Root: [0, 34, 0] }), 'chao'], [.75, g2b, 'chao'], [.85, g2b, 'chao'], [1.02, g3a, 'chao'], [1.13, g3b, 'chao'], [1.25, g3b, 'chao'], [1.42, g4a], [1.54, g4(90, .75, false)], [1.62, g4(230, .95, true)], [1.7, g4(345, .9, true)], [1.8, g4(400, .6, true)], [1.96, mais(agachado, { Root: [-8, 360, 0] }), 'chao'], [2.2, mais(agachado, { Root: [-8, 345, 0] }), 'chao'], [2.55, mais(guarda, { Root: [0, 332, 0] }), 'chao'], [2.75, mais(guarda, { Root: [0, 332, 0] }), 'chao']] },
   selo: { nome: 'Selo', dur: .8, quadros: [[0, caindo], [.16, selo, 'chao'], [.8, selo, 'chao']] },
   guarda: { nome: 'Guarda', dur: 1, laco: true, chao: true, quadros: [[0, guarda], [.5, mais(guarda, { Waist: [-13, 0, 0] })], [1, guarda]] },
@@ -58,6 +59,7 @@ export function amostrar(clipe, t) {
     const x = a[1][n] ?? [], y = b[1][n] ?? [];
     pose[n] = [0, 1, 2, 3, 4, 5].map(k => (x[k] ?? 0) + ((y[k] ?? 0) - (x[k] ?? 0)) * u);
   }
+  if (clipe.alto) pose.Root[4] += clipe.alto(t);
   const alt = clipe.y ? clipe.y(t) : 0;
   return { pose, chao: clipe.chao || (alt <= 0 && a[2] === 'chao' && b[2] === 'chao') || (alt <= 0 && !!clipe.y), y: alt, z: clipe.z ? clipe.z(t) : 0 };
 }

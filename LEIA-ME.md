@@ -7,8 +7,8 @@ E aí! Aqui tá tudo do jogo. Se tu acabou de chegar, começa por aqui.
 | Pasta | O que tem |
 |---|---|
 | `Designer/` | os desenhos dos personagens que a gente usa de base. Não mexe neles não |
-| `personagem/` | os personagens já prontos no nosso estilo. Tem o Ninja-com-poncho (aprovado) e o Ninja-do-som (prévia) |
-| `particulas/` | as fumaças que já foram aprovadas |
+| `personagem/` | os personagens já prontos no nosso estilo. Tem o Ninja-com-poncho (aprovado) e o Ninja-do-som (aprovado também) |
+| `particulas/` | as fumaças que já foram aprovadas e a onda sonora do Ninja do som |
 | `Animacoes/` | os arquivos que fazem a prévia 3D rodar |
 | `Arte/` | ícone, botão, textura de mapa... ainda tá vazia |
 
@@ -17,11 +17,15 @@ E aí! Aqui tá tudo do jogo. Se tu acabou de chegar, começa por aqui.
 - Ninja-com-poncho: aprovado, com modelo e textura
 - Corrida e combate: prontos, sem partícula
 - Pulo e pulo duplo: prontos, com o rastro
-- Troca pelo tronco: pronta
+- Troca pelo tronco: pronta, e agora o Ninja do som também faz
 - Esquiva: o movimento tá pronto, falta escolher a partícula
-- Ninja do som: prévia feita, falta aprovar. Ele tem uma luta só dele, com a arma de som no braço
+- Ninja do som: modelo aprovado. Faz tudo que os outros fazem e ainda tem o golpe de som, com a onda de anéis
 
 Só lembrando: tudo isso é prévia, nada foi testado no Roblox Studio ainda.
+
+## Animações
+
+Todo ninja tem as mesmas: corrida, pulo, luta básica e troca pelo tronco. Se algum tiver uma diferente, tipo o golpe de som do Ninja do som, a gente combina antes. Pra ver como tá, usa a prévia 3D, a gente não grava mais vídeo.
 
 ## Nosso estilo
 
