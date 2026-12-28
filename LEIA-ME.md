@@ -7,7 +7,7 @@ E aí! Aqui tá tudo do jogo. Se tu acabou de chegar, começa por aqui.
 | Pasta | O que tem |
 |---|---|
 | `Designer/` | os desenhos dos personagens que a gente usa de base. Não mexe neles não |
-| `personagem/` | os personagens já prontos no nosso estilo. Tem o Ninja-com-poncho (aprovado) e o Ninja-do-som (aprovado também) |
+| `personagem/` | os personagens já prontos no nosso estilo. Tem o Ninja-com-poncho (aprovado) o Ninja-do-som (aprovado também) e o Ninja-da-nevoa-com-mascara (esperando aprovar) |
 | `particulas/` | as fumaças que já foram aprovadas e a onda sonora do Ninja do som |
 | `Animacoes/` | os arquivos que fazem a prévia 3D rodar |
 | `Arte/` | ícone, botão, textura de mapa... ainda tá vazia |
@@ -20,6 +20,7 @@ E aí! Aqui tá tudo do jogo. Se tu acabou de chegar, começa por aqui.
 - Troca pelo tronco: pronta, e agora o Ninja do som também faz
 - Esquiva: o movimento tá pronto, falta escolher a partícula
 - Ninja do som: modelo aprovado. Faz tudo que os outros fazem e ainda tem o golpe de som, com a onda de anéis
+- Ninja da névoa com máscara: modelo feito, com as animações de todo ninja. Falta aprovar
 
 Só lembrando: tudo isso é prévia, nada foi testado no Roblox Studio ainda.
 

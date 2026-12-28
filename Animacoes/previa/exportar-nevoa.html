@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Exportar Ninja da névoa com máscara</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+// Junta as peças por parte do corpo e grava .glb com quatro texturas: paleta de cores (uma linha por cor, da sombra à luz), máscara, roupa (listras, cavas e abas) e cachecol.
+import * as THREE from 'three'; import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { geo } from './modelo.js'; import { nivel } from './ninja-v2.js'; import { criarNinjaNevoa, desenharMascara, desenharRoupa, desenharCachecol } from './ninja-da-nevoa.js';
+nivel.leve = true; const leves = new Map([[geo.bola, new THREE.SphereGeometry(.5, 12, 8)], [geo.cil, new THREE.CylinderGeometry(.5, .5, 1, 14)], [geo.cabeca, new THREE.LatheGeometry(geo.cabeca.parameters.points, 28)]]);
+const NOMES = { Root: 'LowerTorso', Waist: 'UpperTorso', Neck: 'Head' }; for (const l of ['Right', 'Left']) Object.assign(NOMES, { [l + 'Shoulder']: l + 'UpperArm', [l + 'Elbow']: l + 'LowerArm', [l + 'Wrist']: l + 'Hand', [l + 'Hip']: l + 'UpperLeg', [l + 'Knee']: l + 'LowerLeg', [l + 'Ankle']: l + 'Foot' });
+const linhas = [], hex = c => '#' + c.getHexString(), linhaDe = cores => { const k = cores.join(); let i = linhas.findIndex(x => x.join() === k); if (i < 0) i = linhas.push(cores) - 1; return i; };
+const tons = cor => { const c = new THREE.Color(cor); return [cor, hex(c.clone().multiplyScalar(.55)), hex(c.clone().lerp(new THREE.Color('#fff'), .35))]; };
+const ALT = 32, u = t => .5 + Math.max(-1, Math.min(1, t)) * .48;
+function peca(m, inv) { // geometria no espaço da parte, com uv apontando para a cor certa
+  let g = (leves.get(m.geometry) ?? m.geometry).clone(); const ud = m.geometry.userData, tom = ud.tom, mat = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+  if (g.index) g = g; g.applyMatrix4(mat); const n = g.attributes.normal, uv = [], L = linhaDe(ud.cores ?? tons(hex(m.material.color)));
+  for (let i = 0; i < n.count; i++) uv.push(u(tom ? tom[i] : n.getY(i) > 0 ? n.getY(i) * .45 : n.getY(i) * .8), (L + .5) / ALT);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); g.userData = {}; if (!g.index) g = mergeVertices(g); return g;
+}
+const paletaMat = new THREE.MeshStandardMaterial({ roughness: .8, name: 'cores' });
+const cMas = desenharMascara(), cRou = desenharRoupa(), cCac = desenharCachecol(), matDe = (c, name) => { const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map, roughness: .8, name }); }, MATS = { mascara: matDe(cMas, 'mascara'), roupa: matDe(cRou, 'roupa'), cachecol: matDe(cCac, 'cachecol') };
+const doGrupo = (raiz, para) => { const o = []; para.updateWorldMatrix(true, true); const inv = para.matrixWorld.clone().invert(); raiz.traverse(m => m.isMesh && m.material.side !== THREE.BackSide && o.push(m)); return [o, inv]; };
+function corpo() {
+  const n = criarNinjaNevoa(), R = new THREE.Group(); R.name = 'Ninja-da-nevoa-com-mascara'; n.raiz.updateMatrixWorld(true);
+  for (const [j, nome] of Object.entries(NOMES)) { const pivo = n.j[j], meu = pivo.children[0], inv = pivo.matrixWorld.clone().invert(), sep = { [nome]: [] }, panos = {};
+    const todas = []; meu.traverse(m => todas.push(m)); for (const m of todas) { if (!m.isMesh || m.material.side === THREE.BackSide) continue; if (m.material.map) { const g = m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)), k = m.userData.grupo ?? nome + 'Roupa'; (panos[k] ??= [MATS[m.userData.folha], []])[1].push(g); continue; }
+      const s = m.userData.grupo ?? nome; (sep[s] ??= []).push(peca(m, inv)); }
+    for (const [k, [mat, l]] of Object.entries(panos)) { const m = new THREE.Mesh(mergeGeometries(l), mat); m.name = k; m.position.setFromMatrixPosition(pivo.matrixWorld); R.add(m); }
+    for (const [k, l] of Object.entries(sep)) { if (!l.length) continue; const m = new THREE.Mesh(mergeGeometries(l), paletaMat); m.name = k; m.position.setFromMatrixPosition(pivo.matrixWorld); R.add(m); } }
+  return R;
+}
+const itens = { 'ninja-da-nevoa-com-mascara': corpo() };
+const c = document.createElement('canvas'); c.width = 256; c.height = ALT * 32; const x = c.getContext('2d'); linhas.forEach(([b, s, l], i) => { const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, s); g.addColorStop(.5, b); g.addColorStop(1, l); x.fillStyle = g; x.fillRect(0, i * 32, 256, 32); });
+const tp = new THREE.CanvasTexture(c); tp.colorSpace = THREE.SRGBColorSpace; tp.flipY = false; paletaMat.map = tp;
+const b64 = b => { let s = ''; const a = new Uint8Array(b); for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); };
+const saida = { arquivos: {}, info: {} };
+for (const [k, o] of Object.entries(itens)) { saida.info[k] = []; o.traverse(m => m.isMesh && saida.info[k].push(`${m.name} ${(m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3}`)); saida.arquivos[k + '.glb'] = b64(await new GLTFExporter().parseAsync(o, { binary: true, trs: true })); }
+saida.arquivos['cores.png'] = c.toDataURL().split(',')[1]; saida.arquivos['mascara.png'] = cMas.toDataURL().split(',')[1]; saida.arquivos['roupa.png'] = cRou.toDataURL().split(',')[1]; saida.arquivos['cachecol.png'] = cCac.toDataURL().split(',')[1]; saida.linhas = linhas.length;
+// confere: abre o que foi gravado e fotografa
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1500, 620); const cena = new THREE.Scene(); cena.background = new THREE.Color('#cfd6cd'); cena.add(new THREE.HemisphereLight('#fff', '#9aa595', 2.4)); const d = new THREE.DirectionalLight('#fff4e0', 2); d.position.set(-4, 9, -10); cena.add(d);
+let px = -5; for (const [k, giro] of [['ninja-da-nevoa-com-mascara', 0], ['ninja-da-nevoa-com-mascara', 90], ['ninja-da-nevoa-com-mascara', 180], ['ninja-da-nevoa-com-mascara', 270]]) { const bin = Uint8Array.from(atob(saida.arquivos[k + '.glb']), q => q.charCodeAt(0)).buffer, g = (await new GLTFLoader().parseAsync(bin, '')).scene; g.rotation.y = giro * Math.PI / 180; g.position.set(-px, 0, 0); px += 3.3; cena.add(g); }
+const cam = new THREE.PerspectiveCamera(20, 1500 / 620, .1, 100); cam.position.set(0, 4, -19); cam.lookAt(0, 2.8, 0); r.render(cena, cam); saida.arquivos['_teste.png'] = r.domElement.toDataURL().split(',')[1];
+window.saida = saida; document.body.dataset.pronto = 1;
+</script>

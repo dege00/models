@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Ficha do Ninja da névoa com máscara</title>
+<style>body{margin:0;width:2000px;background:#dfe4de;font:26px 'Segoe UI',sans-serif;color:#23262e}h1{margin:44px 60px 0;font-size:50px}p{margin:4px 60px 20px;color:#555b66}h2{margin:26px 60px 6px;font-size:32px}.v{display:flex;padding:0 40px}.v figure{margin:0;flex:1;text-align:center}canvas{width:100%;display:block}figcaption{font-weight:600;margin-top:4px}.c{display:flex;gap:14px;padding:12px 60px 46px}.c div{flex:1;font-size:18px;text-align:center}.c i{display:block;height:66px;border-radius:12px;border:3px solid #1d1a26;margin-bottom:6px}</style>
+<h1 id="t"></h1><p id="s"></p><div id="corpo"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { aplicarPose } from './modelo.js'; import { criarNinjaNevoa, moverSoltos, CORS } from './ninja-da-nevoa.js';
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const pose = { RightShoulder: [0, 0, 5], LeftShoulder: [0, 0, -5], RightHip: [0, 0, 2], LeftHip: [0, 0, -2] };
+function foto(n, az, [cx, cy, w, h], px) { // luz acompanha a câmera, para as 4 vistas ficarem iguais
+  const c = new THREE.Scene(), a = az * Math.PI / 180; c.add(n.raiz); aplicarPose(n, pose, true); c.add(new THREE.HemisphereLight('#fff', '#9aa595', 2.1));
+  const l = new THREE.DirectionalLight('#fff4e0', 2.3), V = (x, y, z) => new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), a); l.position.copy(V(6, 12, -12)); l.castShadow = true; l.shadow.mapSize.set(4096, 4096); Object.assign(l.shadow.camera, { left: -4, right: 4, top: 7, bottom: -4 }); l.shadow.normalBias = .03; c.add(l);
+  const k = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 60); k.position.copy(V(0, cy + 1.2, -20)); k.lookAt(0, cy, 0);
+  const W = px, H = Math.round(px * h / w); R.setSize(W, H); R.render(c, k); const o = document.createElement('canvas'); o.width = W; o.height = H; o.getContext('2d').drawImage(R.domElement, 0, 0); return o;
+}
+const corpo = document.getElementById('corpo'), linha = (tit, n, q, px) => { const h = document.createElement('h2'); h.textContent = tit; const d = document.createElement('div'); d.className = 'v'; for (const [nome, az] of [['Frente', 0], ['Lado direito', -90], ['Costas', 180], ['Lado esquerdo', 90]]) { const f = document.createElement('figure'), g = document.createElement('figcaption'); g.textContent = nome; f.append(foto(n, az, q, px), g); d.append(f); } corpo.append(h, d); };
+t.textContent = 'Ninja da névoa com máscara: ficha de referência'; s.textContent = 'Prévia fora do Roblox Studio. Mesmas medidas e mesmo esqueleto do Ninja-com-poncho.';
+const n = criarNinjaNevoa(); moverSoltos(n); linha('Corpo inteiro', n, [0, 3.1, 4.9, 6.6], 960);
+const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = 'De perto'; d.className = 'v'; d.style.paddingBottom = '20px';
+for (const [nome, az, q] of [['Máscara', 0, [0, 4.95, 3.9, 3.35]], ['Riscos da máscara', 38, [0, 4.95, 3.9, 3.35]], ['Cabelo de lado', -62, [0, 4.7, 4.6, 3.95]], ['Cabelo de costas', 158, [0, 4.6, 4.8, 4.13]]]) { const f = document.createElement('figure'), g = document.createElement('figcaption'); g.textContent = nome; f.append(foto(n, az, q, 960), g); d.append(f); }
+corpo.append(h, d); const h2 = document.createElement('h2'), e2 = document.createElement('div'); h2.textContent = 'Cores'; e2.className = 'c';
+for (const [n, k] of [['Cabelo', 'cabelo'], ['Sombra', 'cabeloSombra'], ['Luz', 'cabeloLuz'], ['Máscara', 'mascara'], ['Triângulo', 'triangulo'], ['Riscos', 'risco'], ['Cachecol', 'pano'], ['Regata', 'regata'], ['Calça', 'calca'], ['Malha', 'malha'], ['Listras', 'listra'], ['Pele', 'pele']]) { const e = document.createElement('div'); e.innerHTML = `<i style="background:${CORS[k]}"></i>${n}<br>${CORS[k]}`; e2.append(e); } corpo.append(h2, e2);
+document.body.dataset.pronto = 1;
+</script>

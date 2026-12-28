@@ -9,6 +9,8 @@ Aqui ficam os arquivos que fazem a prévia 3D rodar. Se tu só quer ver como fic
 - `ninja-do-som.js`: o visual do Ninja do som
 - `combate-som.js`: a luta dele com a arma de som
 - `som.html`, `ficha-som.html` e `exportar-som.html`: a prévia, a ficha e o modelo do Ninja do som
+- `ninja-da-nevoa.js`: o visual do Ninja da névoa com máscara
+- `nevoa.html`, `ficha-nevoa.html` e `exportar-nevoa.html`: a prévia, a ficha e o modelo dele
 - `modelo.js`: o esqueleto, o tronco e a kunai
 - `rastro.js`, `faixas.js` e `queda.js`: a fumaça do pulo, a da troca e a queda do tronco
 - `redemoinho.js`: a poeira antiga, que a esquiva ainda usa
